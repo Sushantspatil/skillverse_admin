@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useConsole } from '../context/ConsoleContext';
 import { ADMIN_AVATAR_URL } from '../data/mockData';
@@ -15,24 +15,47 @@ interface NavItem {
   matchPrefixes?: string[];
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { to: '/overview', label: 'Overview', icon: 'dashboard' },
-  { to: '/contests', label: 'Contests', icon: 'emoji_events', matchPrefixes: ['/contests'] },
-  { to: '/create-contest', label: 'Create Contest', icon: 'add_circle' },
-  { to: '/question-bank', label: 'Question Bank', icon: 'quiz' },
-  { to: '/battle-rooms', label: 'Battle Rooms', icon: 'meeting_room' },
-  { to: '/live-monitoring', label: 'Live Monitoring', icon: 'sensors', badge: 3 },
+interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
   {
-    to: '/results',
-    label: 'Results & Leaderboards',
-    icon: 'leaderboard',
-    matchPrefixes: ['/results', '/leaderboard-preview'],
+    title: 'Home',
+    items: [{ to: '/overview', label: 'Dashboard', icon: 'dashboard' }],
   },
-  { to: '/participants', label: 'Participants', icon: 'group' },
-  { to: '/rewards', label: 'Rewards & Achievements', icon: 'workspace_premium' },
-  { to: '/notifications', label: 'Notifications', icon: 'notifications' },
-  { to: '/history', label: 'Contest History', icon: 'history' },
-  { to: '/settings', label: 'Admin Settings', icon: 'settings' },
+  {
+    title: 'Contests & Live',
+    items: [
+      { to: '/contests', label: 'All Contests', icon: 'emoji_events', matchPrefixes: ['/contests'] },
+      { to: '/create-contest', label: 'Create Contest', icon: 'add_circle' },
+      { to: '/live-monitoring', label: 'Live Control', icon: 'sensors', badge: 3 },
+      { to: '/battle-rooms', label: 'Battle Rooms', icon: 'meeting_room' },
+      { to: '/question-bank', label: 'Question Bank', icon: 'quiz' },
+    ],
+  },
+  {
+    title: 'Results & Students',
+    items: [
+      {
+        to: '/results',
+        label: 'Results & Ranks',
+        icon: 'leaderboard',
+        matchPrefixes: ['/results', '/leaderboard-preview'],
+      },
+      { to: '/participants', label: 'Participants', icon: 'group' },
+      { to: '/rewards', label: 'Rewards', icon: 'workspace_premium' },
+      { to: '/history', label: 'History', icon: 'history' },
+    ],
+  },
+  {
+    title: 'System',
+    items: [
+      { to: '/notifications', label: 'Notifications', icon: 'notifications' },
+      { to: '/settings', label: 'Settings', icon: 'settings' },
+    ],
+  },
 ];
 
 interface AppShellProps {
@@ -51,10 +74,24 @@ export function AppShell({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const { contests, notifications, globalSearch, setGlobalSearch, logout, toast } = useConsole();
+  const { contests, participants, notifications, globalSearch, setGlobalSearch, logout, toast } = useConsole();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
 
   const liveCount = contests.filter((c) => c.status === 'Live').length;
+
+  const quickResults = useMemo(() => {
+    const q = globalSearch.trim().toLowerCase();
+    if (!q) return { contests: [], participants: [] };
+    return {
+      contests: contests
+        .filter((c) => c.title.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
+        .slice(0, 3),
+      participants: participants
+        .filter((p) => p.name.toLowerCase().includes(q) || p.studentId.toLowerCase().includes(q))
+        .slice(0, 3),
+    };
+  }, [globalSearch, contests, participants]);
 
   const isNavActive = (item: NavItem) => {
     if (pathname === item.to) return true;
@@ -68,7 +105,7 @@ export function AppShell({
     <>
       <div className="h-16 px-5 flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
         <Link to="/overview" className="flex items-center gap-gutter-sm min-w-0">
-          <div className="w-9 h-9 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[20px]">sports_esports</span>
           </div>
           <div className="min-w-0">
@@ -90,45 +127,52 @@ export function AppShell({
         </button>
       </div>
 
-      <nav aria-label="Primary Navigation" className="flex-1 p-3 flex flex-col gap-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
-          const active = isNavActive(item);
-          const badgeValue = item.to === '/live-monitoring' ? liveCount : item.badge;
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              aria-current={active ? 'page' : undefined}
-              onClick={() => setMobileOpen(false)}
-              className={
-                active
-                  ? 'flex items-center justify-between gap-3 px-3 py-2.5 rounded bg-light-primary/12 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary font-semibold'
-                  : 'flex items-center justify-between gap-3 px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-150'
-              }
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <span
-                  className="material-symbols-outlined text-[20px] shrink-0"
-                  style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+      <nav aria-label="Primary Navigation" className="flex-1 px-3 py-4 flex flex-col gap-4 overflow-y-auto">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.title} className="flex flex-col gap-1">
+            <span className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant/75 dark:text-dark-on-surface-variant/75">
+              {group.title}
+            </span>
+            {group.items.map((item) => {
+              const active = isNavActive(item);
+              const badgeValue = item.to === '/live-monitoring' ? liveCount : item.badge;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={
+                    active
+                      ? 'flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-light-primary/12 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary font-semibold'
+                      : 'flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-150'
+                  }
                 >
-                  {item.icon}
-                </span>
-                <span className="text-label-lg truncate">{item.label}</span>
-              </span>
-              {typeof badgeValue === 'number' && badgeValue > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-label-sm bg-success/15 text-success tabular-nums shrink-0">
-                  {badgeValue}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="material-symbols-outlined text-[19px] shrink-0"
+                      style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="text-body-md font-medium truncate">{item.label}</span>
+                  </span>
+                  {typeof badgeValue === 'number' && badgeValue > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-label-sm bg-success/15 text-success tabular-nums shrink-0">
+                      {badgeValue}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      <div className="p-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2">
-        <div className="p-3 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+      <div className="p-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+        <div className="px-3 py-2.5 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
           <p className="text-label-md text-light-on-surface dark:text-dark-on-surface">Commerce Term 2</p>
-          <p className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+          <p className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Class 11 &amp; 12 Active
           </p>
         </div>
@@ -138,7 +182,7 @@ export function AppShell({
             logout();
             navigate('/login');
           }}
-          className="flex items-center gap-2 px-3 py-2 rounded text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-error dark:hover:text-dark-error transition-colors"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-error dark:hover:text-dark-error transition-colors"
         >
           <span className="material-symbols-outlined text-[18px]">logout</span>
           <span>Sign Out</span>
@@ -189,7 +233,7 @@ export function AppShell({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface"
+              className="lg:hidden w-9 h-9 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-dark-on-surface"
             >
               <span className="material-symbols-outlined text-[20px]">menu</span>
             </button>
@@ -207,29 +251,72 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden md:block relative w-64">
+            {/* Quick-Jump Global Search */}
+            <div className="hidden md:block relative w-72">
               <span className="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
                 search
               </span>
               <input
                 type="search"
                 value={globalSearch}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && globalSearch.trim()) {
+                    setSearchFocused(false);
                     navigate('/contests');
                   }
                 }}
-                placeholder="Search contests, rooms, IDs..."
-                className="w-full pl-9 pr-3 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
+                placeholder="Jump to contest, code, or student..."
+                className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"
               />
+
+              {searchFocused &&
+                globalSearch.trim().length > 0 &&
+                (quickResults.contests.length > 0 || quickResults.participants.length > 0) && (
+                  <div className="absolute left-0 right-0 mt-1.5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-2 z-40 flex flex-col gap-1">
+                    {quickResults.contests.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onMouseDown={() => {
+                          setGlobalSearch('');
+                          navigate(`/contests/${c.id}`);
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center justify-between gap-2 text-body-sm"
+                      >
+                        <span className="truncate font-medium">{c.title}</span>
+                        <span className="font-mono text-label-sm text-light-primary dark:text-dark-primary shrink-0">
+                          {c.code}
+                        </span>
+                      </button>
+                    ))}
+                    {quickResults.participants.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onMouseDown={() => {
+                          setGlobalSearch('');
+                          navigate('/participants');
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high flex items-center justify-between gap-2 text-body-sm"
+                      >
+                        <span className="truncate">{p.name}</span>
+                        <span className="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                          {p.studentId}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
             </div>
 
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface flex items-center justify-center transition-colors duration-150"
+              className="w-9 h-9 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface flex items-center justify-center transition-colors duration-150"
             >
               <span className="material-symbols-outlined text-[19px]">
                 {theme === 'dark' ? 'light_mode' : 'dark_mode'}
@@ -240,7 +327,7 @@ export function AppShell({
               type="button"
               onClick={() => navigate('/notifications')}
               aria-label={`Notifications (${notifications.length + 1} unread)`}
-              className="relative w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface flex items-center justify-center transition-colors duration-150"
+              className="relative w-9 h-9 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface flex items-center justify-center transition-colors duration-150"
             >
               <span className="material-symbols-outlined text-[19px]">notifications</span>
               <span

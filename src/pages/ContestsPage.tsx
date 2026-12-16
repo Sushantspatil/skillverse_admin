@@ -6,17 +6,14 @@ import { useConsole } from '../context/ConsoleContext';
 import { useNavigate } from '../router';
 import type { Contest, ContestStatus } from '../types';
 
-const STATUS_TABS: Array<{ label: string; value: 'All' | ContestStatus; baseCount: number }> = [
-  { label: 'All Contests', value: 'All', baseCount: 142 },
-  { label: 'Draft', value: 'Draft', baseCount: 5 },
-  { label: 'Scheduled', value: 'Scheduled', baseCount: 6 },
-  { label: 'Registration Open', value: 'Registration Open', baseCount: 6 },
-  { label: 'Full', value: 'Full', baseCount: 2 },
-  { label: 'Live', value: 'Live', baseCount: 3 },
-  { label: 'Completed', value: 'Completed', baseCount: 12 },
-  { label: 'Under Review', value: 'Under Review', baseCount: 4 },
-  { label: 'Results Published', value: 'Results Published', baseCount: 101 },
-  { label: 'Cancelled', value: 'Cancelled', baseCount: 3 },
+type ContestTab = 'all' | 'live' | 'upcoming' | 'review' | 'past';
+
+const SIMPLE_TABS: Array<{ label: string; value: ContestTab; baseCount: number }> = [
+  { label: 'All Contests', value: 'all', baseCount: 142 },
+  { label: 'Live Now', value: 'live', baseCount: 3 },
+  { label: 'Upcoming & Open', value: 'upcoming', baseCount: 14 },
+  { label: 'Needs Review', value: 'review', baseCount: 16 },
+  { label: 'Published & Past', value: 'past', baseCount: 109 },
 ];
 
 function StatusBadge({ status }: { status: ContestStatus }) {
@@ -67,7 +64,7 @@ export function ContestsPage() {
   const navigate = useNavigate();
   const { contests, updateContest, updateContestStatus, globalSearch } = useConsole();
 
-  const [statusFilter, setStatusFilter] = useState<'All' | ContestStatus>('All');
+  const [statusFilter, setStatusFilter] = useState<ContestTab>('all');
   const [search, setSearch] = useState(globalSearch);
   const [subjectFilter, setSubjectFilter] = useState('All Subjects');
   const [typeFilter, setTypeFilter] = useState('All Battle Types');
@@ -79,7 +76,14 @@ export function ContestsPage() {
   const filteredContests = useMemo(() => {
     const q = search.trim().toLowerCase();
     return contests
-      .filter((c) => (statusFilter === 'All' ? true : c.status === statusFilter))
+      .filter((c) => {
+        if (statusFilter === 'all') return true;
+        if (statusFilter === 'live') return c.status === 'Live';
+        if (statusFilter === 'upcoming')
+          return c.status === 'Scheduled' || c.status === 'Registration Open' || c.status === 'Full';
+        if (statusFilter === 'review') return c.status === 'Completed' || c.status === 'Under Review';
+        return c.status === 'Results Published' || c.status === 'Draft' || c.status === 'Cancelled';
+      })
       .filter((c) => {
         if (!q) return true;
         return (
@@ -131,9 +135,9 @@ export function ContestsPage() {
         </button>
       </div>
 
-      {/* 10 Status Filter Tabs */}
+      {/* 5 Clean Status Filter Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-light-outline-variant dark:border-dark-outline-variant">
-        {STATUS_TABS.map((tab) => {
+        {SIMPLE_TABS.map((tab) => {
           const active = statusFilter === tab.value;
           return (
             <button
