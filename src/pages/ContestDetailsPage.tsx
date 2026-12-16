@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import { EditContestModal, RescheduleContestModal } from '../components/ContestEditModals';
+import { FlutterBannerPreview } from '../components/FlutterBannerPreview';
 import { AnimatedModal } from '../components/MotionPrimitives';
 import { QrCodeSvg } from '../components/QrCodeSvg';
 import { useConsole } from '../context/ConsoleContext';
 import { CONTEST_BANNER_URL } from '../data/mockData';
-import { useNavigate } from '../router';
 
 export function ContestDetailsPage({ contestId }: { contestId?: string }) {
-  const { contests, updateContestStatus, showToast } = useConsole();
-  const navigate = useNavigate();
+  const { contests, updateContest, updateContestStatus, showToast } = useConsole();
   const [qrOpen, setQrOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [rescheduleOpen, setRescheduleOpen] = useState(false);
 
   const contest = contests.find((c) => c.id === contestId) ?? contests[0];
 
@@ -38,17 +40,24 @@ export function ContestDetailsPage({ contestId }: { contestId?: string }) {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => navigate('/create-contest')}
+                  onClick={() => setEditOpen(true)}
                   className="px-3.5 py-2 rounded bg-white/15 hover:bg-white/25 text-white text-label-md border border-white/25"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
-                  onClick={() => showToast(`Reschedule dialog opened for ${contest.code}`)}
+                  onClick={() => setRescheduleOpen(true)}
                   className="px-3.5 py-2 rounded bg-white/15 hover:bg-white/25 text-white text-label-md border border-white/25"
                 >
                   Reschedule
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateContestStatus(contest.id, 'Completed')}
+                  className="px-3.5 py-2 rounded bg-white/15 hover:bg-white/25 text-white text-label-md border border-white/25"
+                >
+                  Close Contest
                 </button>
                 <button
                   type="button"
@@ -165,6 +174,31 @@ export function ContestDetailsPage({ contestId }: { contestId?: string }) {
         </article>
       </div>
 
+      {/* Flutter App Homepage Carousel Preview */}
+      <section className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-lg border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="flex flex-col gap-2 max-w-lg">
+          <span className="text-label-md text-light-primary dark:text-dark-primary">
+            Flutter Student App Sync
+          </span>
+          <h2 className="font-headline text-headline-md">Homepage Banner Carousel Preview</h2>
+          <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            This is how <strong>{contest.title}</strong> renders inside the horizontally sliding carousel on the
+            SkillVerse Flutter app homepage.
+          </p>
+        </div>
+        <FlutterBannerPreview
+          title={contest.title}
+          subject={contest.subject}
+          classLevel={contest.classLevel}
+          dateTime={contest.dateTime}
+          contestType={contest.type}
+          registered={contest.registered}
+          capacity={contest.capacity}
+          status={contest.status}
+          bannerUrl={contest.bannerUrl}
+        />
+      </section>
+
       {/* QR Modal */}
       <AnimatedModal open={qrOpen} onClose={() => setQrOpen(false)} maxWidthClass="max-w-sm">
         <h2 className="font-headline text-headline-sm mb-2">Contest QR &amp; Joining Code</h2>
@@ -185,6 +219,18 @@ export function ContestDetailsPage({ contestId }: { contestId?: string }) {
           </button>
         </div>
       </AnimatedModal>
+
+      <EditContestModal
+        contest={editOpen ? contest : null}
+        onClose={() => setEditOpen(false)}
+        onSave={updateContest}
+      />
+
+      <RescheduleContestModal
+        contest={rescheduleOpen ? contest : null}
+        onClose={() => setRescheduleOpen(false)}
+        onSave={updateContest}
+      />
     </AppShell>
   );
 }

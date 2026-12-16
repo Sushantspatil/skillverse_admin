@@ -12,6 +12,7 @@ import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { ParticipantsPage } from './pages/ParticipantsPage';
+import { QuestionBankPage } from './pages/QuestionBankPage';
 import { ResultsReviewPage } from './pages/ResultsReviewPage';
 import { RewardsPage } from './pages/RewardsPage';
 import { RouterProvider, useLocation, useNavigate } from './router';
@@ -46,6 +47,8 @@ function AppRoutes() {
       return <ContestsPage />;
     case '/create-contest':
       return <CreateContestPage />;
+    case '/question-bank':
+      return <QuestionBankPage />;
     case '/battle-rooms':
       return <BattleRoomsPage />;
     case '/live-monitoring':

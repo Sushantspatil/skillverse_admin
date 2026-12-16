@@ -5,6 +5,7 @@ import type {
   HistoricalContest,
   NotificationItem,
   Participant,
+  QuestionSet,
   RewardBatch,
   RoomLeaderboardEntry,
 } from '../types';
@@ -249,7 +250,7 @@ export const INITIAL_BATTLE_ROOMS: BattleRoom[] = [
     registered: 10,
     online: 9,
     status: 'Live',
-    note: '1 disconnected (no re-entry)',
+    note: '1 reconnecting (synced timer)',
   },
   {
     id: 'RM-103',
@@ -274,7 +275,7 @@ export const INITIAL_BATTLE_ROOMS: BattleRoom[] = [
     registered: 10,
     online: 9,
     status: 'Live',
-    note: '1 disconnected (no re-entry)',
+    note: '1 reconnecting (synced timer)',
   },
   {
     id: 'RM-105',
@@ -350,8 +351,8 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     roomName: 'Room Beta-02',
     registrationStatus: 'Confirmed',
     connectionStatus: 'Disconnected',
-    participationStatus: 'Left • Cannot Rejoin (No-Re-entry)',
-    qAnswerStatus: 'Locked (No Re-entry)',
+    participationStatus: 'Disconnected • Reconnect Allowed (Synced Timer)',
+    qAnswerStatus: 'Awaiting Reconnect',
     score: 24,
     correct: 7,
     wrong: 4,
@@ -402,8 +403,8 @@ export const INITIAL_PARTICIPANTS: Participant[] = [
     roomName: 'Room Delta-04',
     registrationStatus: 'Confirmed',
     connectionStatus: 'Disconnected',
-    participationStatus: 'Left • Cannot Rejoin (No-Re-entry)',
-    qAnswerStatus: 'Locked (No Re-entry)',
+    participationStatus: 'Disconnected • Reconnect Allowed (Synced Timer)',
+    qAnswerStatus: 'Awaiting Reconnect',
     score: 20,
     correct: 6,
     wrong: 4,
@@ -525,6 +526,92 @@ export const INITIAL_HISTORICAL_CONTESTS: HistoricalContest[] = [
     resultsStatus: 'Published',
     topWinner: 'Kabir Malhotra (Rm 1)',
     rewardsDistributed: '14,000 XP • 6,000 Coins',
+  },
+];
+
+export const INITIAL_QUESTION_SETS: QuestionSet[] = [
+  {
+    id: 'qs-1',
+    title: 'CBSE Class 12 Accountancy — Partnership Set B',
+    subject: 'Accountancy',
+    classLevel: 'Class 12',
+    topic: 'Partnership Deeds & Goodwill',
+    questions: [
+      {
+        id: 'q-101',
+        prompt:
+          'In the absence of a Partnership Deed, interest on a partner’s loan to the firm is allowed at:',
+        options: ['6% p.a.', '8% p.a.', '10% p.a.', 'No interest is allowed'],
+        correctIndex: 0,
+        difficulty: 'Easy',
+        explanation: 'Under the Indian Partnership Act, 1932, interest on partner’s loan is 6% p.a. if no deed exists.',
+      },
+      {
+        id: 'q-102',
+        prompt:
+          'Average Profit is ₹1,20,000, Normal Profit is ₹85,000. What is Goodwill at 3 years’ purchase of Super Profit?',
+        options: ['₹95,000', '₹1,05,000', '₹1,20,000', '₹35,000'],
+        correctIndex: 1,
+        difficulty: 'Medium',
+        explanation: 'Super Profit = 1,20,000 − 85,000 = ₹35,000. Goodwill = 35,000 × 3 = ₹1,05,000.',
+      },
+      {
+        id: 'q-103',
+        prompt:
+          'When a new partner brings goodwill in cash, it is credited to the old partners’ capital accounts in their:',
+        options: ['Old profit-sharing ratio', 'New profit-sharing ratio', 'Sacrificing ratio', 'Capital ratio'],
+        correctIndex: 2,
+        difficulty: 'Medium',
+        explanation: 'Premium for goodwill is shared by existing partners in their sacrificing ratio.',
+      },
+    ],
+  },
+  {
+    id: 'qs-2',
+    title: 'ISC Class 12 Cash Flow & Ratios Bank',
+    subject: 'Accountancy',
+    classLevel: 'Class 12',
+    topic: 'AS-3 Cash Flow Statement',
+    questions: [
+      {
+        id: 'q-201',
+        prompt: 'Dividend paid by a manufacturing company is classified under:',
+        options: ['Operating Activity', 'Investing Activity', 'Financing Activity', 'Cash Equivalent'],
+        correctIndex: 2,
+        difficulty: 'Easy',
+        explanation: 'Dividend paid is a return on share capital, hence a Financing Activity under AS-3.',
+      },
+      {
+        id: 'q-202',
+        prompt: 'Increase in Trade Receivables during the year is:',
+        options: [
+          'Added to Operating Profit',
+          'Deducted from Operating Profit',
+          'Added to Investing Cash Flow',
+          'Ignored in Indirect Method',
+        ],
+        correctIndex: 1,
+        difficulty: 'Medium',
+        explanation: 'An increase in current assets (other than cash) is deducted while computing cash from operations.',
+      },
+    ],
+  },
+  {
+    id: 'qs-3',
+    title: 'Class 11 Microeconomics — Consumer Equilibrium',
+    subject: 'Economics',
+    classLevel: 'Class 11',
+    topic: 'Utility & Demand Elasticity',
+    questions: [
+      {
+        id: 'q-301',
+        prompt: 'When Marginal Utility (MU) is zero, Total Utility (TU) is:',
+        options: ['Zero', 'Minimum', 'Maximum', 'Negative'],
+        correctIndex: 2,
+        difficulty: 'Easy',
+        explanation: 'Total Utility reaches its point of satiety (maximum) when Marginal Utility becomes zero.',
+      },
+    ],
   },
 ];
 

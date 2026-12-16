@@ -129,3 +129,23 @@ export interface HistoricalContest {
   topWinner: string;
   rewardsDistributed: string;
 }
+
+export type QuestionDifficulty = 'Easy' | 'Medium' | 'Hard';
+
+export interface QuestionItem {
+  id: string;
+  prompt: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  difficulty: QuestionDifficulty;
+  explanation: string;
+}
+
+export interface QuestionSet {
+  id: string;
+  title: string;
+  subject: string;
+  classLevel: string;
+  topic: string;
+  questions: QuestionItem[];
+}

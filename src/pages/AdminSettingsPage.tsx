@@ -96,7 +96,7 @@ export function AdminSettingsPage() {
             />
           </label>
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-body-sm">Enforce no-re-entry policy on disconnects</span>
+            <span className="text-body-sm">Allow network-drop reconnects (synced timer, no extra time)</span>
             <input
               type="checkbox"
               checked={enforceNoReentry}

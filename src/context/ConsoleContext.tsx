@@ -7,6 +7,7 @@ import {
   INITIAL_LEADERBOARD,
   INITIAL_NOTIFICATIONS,
   INITIAL_PARTICIPANTS,
+  INITIAL_QUESTION_SETS,
   INITIAL_REWARD_BATCHES,
 } from '../data/mockData';
 import type {
@@ -17,6 +18,8 @@ import type {
   HistoricalContest,
   NotificationItem,
   Participant,
+  QuestionItem,
+  QuestionSet,
   RewardBatch,
   RoomLeaderboardEntry,
 } from '../types';
@@ -29,16 +32,23 @@ interface ConsoleContextValue {
   setAdminEmail: (email: string) => void;
   contests: Contest[];
   addContest: (contest: Contest) => void;
+  updateContest: (id: string, updates: Partial<Contest>) => void;
   updateContestStatus: (id: string, status: ContestStatus) => void;
   rooms: BattleRoom[];
   participants: Participant[];
   leaderboard: RoomLeaderboardEntry[];
+  adjustLeaderboardScore: (studentId: string, delta: number, reason: string) => void;
+  grantRoomBonus: (roomId: string, bonus: number) => void;
   rewardBatches: RewardBatch[];
   distributeBatch: (batchId: string) => void;
   notifications: NotificationItem[];
   sendNotification: (item: Omit<NotificationItem, 'id' | 'sentAt' | 'deliveryStatus'>) => void;
   auditLogs: AuditLogEntry[];
   historicalContests: HistoricalContest[];
+  questionSets: QuestionSet[];
+  addQuestionSet: (set: Omit<QuestionSet, 'id' | 'questions'>) => void;
+  addQuestionToSet: (setId: string, question: Omit<QuestionItem, 'id'>) => void;
+  deleteQuestionFromSet: (setId: string, questionId: string) => void;
   globalSearch: string;
   setGlobalSearch: (q: string) => void;
   toast: string | null;
@@ -55,11 +65,12 @@ export function ConsoleProvider({ children }: { children: React.ReactNode }) {
   const [contests, setContests] = useState<Contest[]>(INITIAL_CONTESTS);
   const [rooms] = useState<BattleRoom[]>(INITIAL_BATTLE_ROOMS);
   const [participants] = useState<Participant[]>(INITIAL_PARTICIPANTS);
-  const [leaderboard] = useState<RoomLeaderboardEntry[]>(INITIAL_LEADERBOARD);
+  const [leaderboard, setLeaderboard] = useState<RoomLeaderboardEntry[]>(INITIAL_LEADERBOARD);
   const [rewardBatches, setRewardBatches] = useState<RewardBatch[]>(INITIAL_REWARD_BATCHES);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(INITIAL_AUDIT_LOGS);
   const [historicalContests] = useState<HistoricalContest[]>(INITIAL_HISTORICAL_CONTESTS);
+  const [questionSets, setQuestionSets] = useState<QuestionSet[]>(INITIAL_QUESTION_SETS);
   const [globalSearch, setGlobalSearch] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
@@ -95,6 +106,24 @@ export function ConsoleProvider({ children }: { children: React.ReactNode }) {
     ]);
   };
 
+  const updateContest = (id: string, updates: Partial<Contest>) => {
+    setContests((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
+    const target = contests.find((c) => c.id === id);
+    if (target) {
+      setAuditLogs((prev) => [
+        {
+          id: `al-${Date.now()}`,
+          timestamp: 'Just now',
+          admin: 'Priya Sharma',
+          role: 'Super Admin',
+          action: `Updated details for ${target.code}`,
+        },
+        ...prev,
+      ]);
+      showToast(`${target.code} details updated.`);
+    }
+  };
+
   const updateContestStatus = (id: string, status: ContestStatus) => {
     setContests((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
     const target = contests.find((c) => c.id === id);
@@ -122,6 +151,47 @@ export function ConsoleProvider({ children }: { children: React.ReactNode }) {
     showToast(`Reward batch ${batchId} distributed & locked against duplicate payout.`);
   };
 
+  const adjustLeaderboardScore = (studentId: string, delta: number, reason: string) => {
+    setLeaderboard((prev) => {
+      const updated = prev.map((entry) =>
+        entry.studentId === studentId ? { ...entry, score: Math.max(0, entry.score + delta) } : entry,
+      );
+      return updated;
+    });
+    setAuditLogs((prev) => [
+      {
+        id: `al-${Date.now()}`,
+        timestamp: 'Just now',
+        admin: 'Priya Sharma',
+        role: 'Super Admin',
+        action: `Adjusted score (${delta >= 0 ? `+${delta}` : delta}) for ${studentId}: ${reason}`,
+      },
+      ...prev,
+    ]);
+    showToast(`Score updated for ${studentId} (${delta >= 0 ? `+${delta}` : delta} pts).`);
+  };
+
+  const grantRoomBonus = (roomId: string, bonus: number) => {
+    setLeaderboard((prev) =>
+      prev.map((entry) =>
+        entry.roomId === roomId
+          ? { ...entry, score: entry.score + bonus, correct: entry.correct + 1 }
+          : entry,
+      ),
+    );
+    setAuditLogs((prev) => [
+      {
+        id: `al-${Date.now()}`,
+        timestamp: 'Just now',
+        admin: 'Priya Sharma',
+        role: 'Super Admin',
+        action: `Resolved Q14 Dispute: Granted +${bonus} bonus marks in ${roomId}`,
+      },
+      ...prev,
+    ]);
+    showToast(`Q14 dispute resolved: +${bonus} bonus marks applied to ${roomId}.`);
+  };
+
   const sendNotification = (item: Omit<NotificationItem, 'id' | 'sentAt' | 'deliveryStatus'>) => {
     const newItem: NotificationItem = {
       ...item,
@@ -131,6 +201,33 @@ export function ConsoleProvider({ children }: { children: React.ReactNode }) {
     };
     setNotifications((prev) => [newItem, ...prev]);
     showToast('Notification dispatched to target Commerce students.');
+  };
+
+  const addQuestionSet = (set: Omit<QuestionSet, 'id' | 'questions'>) => {
+    const newSet: QuestionSet = {
+      ...set,
+      id: `qs-${Date.now()}`,
+      questions: [],
+    };
+    setQuestionSets((prev) => [newSet, ...prev]);
+    showToast(`Question Set "${set.title}" created.`);
+  };
+
+  const addQuestionToSet = (setId: string, question: Omit<QuestionItem, 'id'>) => {
+    const newQ: QuestionItem = { ...question, id: `q-${Date.now()}` };
+    setQuestionSets((prev) =>
+      prev.map((s) => (s.id === setId ? { ...s, questions: [newQ, ...s.questions] } : s)),
+    );
+    showToast('Question added to set.');
+  };
+
+  const deleteQuestionFromSet = (setId: string, questionId: string) => {
+    setQuestionSets((prev) =>
+      prev.map((s) =>
+        s.id === setId ? { ...s, questions: s.questions.filter((q) => q.id !== questionId) } : s,
+      ),
+    );
+    showToast('Question removed.');
   };
 
   return (
@@ -143,16 +240,23 @@ export function ConsoleProvider({ children }: { children: React.ReactNode }) {
         setAdminEmail,
         contests,
         addContest,
+        updateContest,
         updateContestStatus,
         rooms,
         participants,
         leaderboard,
+        adjustLeaderboardScore,
+        grantRoomBonus,
         rewardBatches,
         distributeBatch,
         notifications,
         sendNotification,
         auditLogs,
         historicalContests,
+        questionSets,
+        addQuestionSet,
+        addQuestionToSet,
+        deleteQuestionFromSet,
         globalSearch,
         setGlobalSearch,
         toast,

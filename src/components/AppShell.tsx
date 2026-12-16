@@ -19,6 +19,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/overview', label: 'Overview', icon: 'dashboard' },
   { to: '/contests', label: 'Contests', icon: 'emoji_events', matchPrefixes: ['/contests'] },
   { to: '/create-contest', label: 'Create Contest', icon: 'add_circle' },
+  { to: '/question-bank', label: 'Question Bank', icon: 'quiz' },
   { to: '/battle-rooms', label: 'Battle Rooms', icon: 'meeting_room' },
   { to: '/live-monitoring', label: 'Live Monitoring', icon: 'sensors', badge: 3 },
   {

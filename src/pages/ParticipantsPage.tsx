@@ -36,13 +36,13 @@ export function ParticipantsPage() {
         <div>
           <h1 className="font-headline text-headline-lg">Participant Management</h1>
           <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Track student registrations, room assignments, connection health, and no-re-entry locks.
+            Track student registrations, room assignments, connection health, and synced reconnect states.
           </p>
         </div>
-        <div className="px-3.5 py-2 rounded-md bg-light-error-container/50 dark:bg-dark-error-container/50 border border-light-error/30 dark:border-dark-error/30 text-light-on-error-container dark:text-dark-on-error-container text-body-sm flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]">block</span>
+        <div className="px-3.5 py-2 rounded-md bg-info/15 border border-info/30 text-info text-body-sm flex items-center gap-2">
+          <span className="material-symbols-outlined text-[18px]">sync</span>
           <span>
-            <strong>{lockedCount} Participants</strong> locked out under No-Re-entry Policy
+            <strong>{lockedCount} Participants</strong> reconnecting (Synced Timer • No Extra Time)
           </span>
         </div>
       </div>

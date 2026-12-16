@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import { EditContestModal, RescheduleContestModal } from '../components/ContestEditModals';
 import { AnimatedModal } from '../components/MotionPrimitives';
 import { useConsole } from '../context/ConsoleContext';
 import { useNavigate } from '../router';
@@ -64,7 +65,7 @@ function StatusBadge({ status }: { status: ContestStatus }) {
 
 export function ContestsPage() {
   const navigate = useNavigate();
-  const { contests, updateContestStatus, globalSearch, showToast } = useConsole();
+  const { contests, updateContest, updateContestStatus, globalSearch } = useConsole();
 
   const [statusFilter, setStatusFilter] = useState<'All' | ContestStatus>('All');
   const [search, setSearch] = useState(globalSearch);
@@ -72,6 +73,8 @@ export function ContestsPage() {
   const [typeFilter, setTypeFilter] = useState('All Battle Types');
   const [sortBy, setSortBy] = useState('Contest Date (Soonest)');
   const [modalContest, setModalContest] = useState<Contest | null>(null);
+  const [editContest, setEditContest] = useState<Contest | null>(null);
+  const [rescheduleContest, setRescheduleContest] = useState<Contest | null>(null);
 
   const filteredContests = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -293,23 +296,41 @@ export function ContestsPage() {
                           Publish
                         </button>
                       )}
-                      {contest.status === 'Draft' && (
-                        <button
-                          type="button"
-                          onClick={() => updateContestStatus(contest.id, 'Registration Open')}
-                          className="px-2.5 py-1 rounded text-label-md text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
-                        >
-                          Publish
-                        </button>
-                      )}
                       {contest.status === 'Registration Open' && (
-                        <button
-                          type="button"
-                          onClick={() => showToast(`Reschedule modal queued for ${contest.code}`)}
-                          className="px-2.5 py-1 rounded text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
-                        >
-                          Reschedule
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setEditContest(contest)}
+                            className="px-2.5 py-1 rounded text-label-md text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRescheduleContest(contest)}
+                            className="px-2.5 py-1 rounded text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                          >
+                            Reschedule
+                          </button>
+                        </>
+                      )}
+                      {contest.status === 'Draft' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setEditContest(contest)}
+                            className="px-2.5 py-1 rounded text-label-md text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateContestStatus(contest.id, 'Registration Open')}
+                            className="px-2.5 py-1 rounded text-label-md text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                          >
+                            Publish
+                          </button>
+                        </>
                       )}
                       {contest.status !== 'Cancelled' && contest.status !== 'Results Published' && (
                         <button
@@ -369,6 +390,18 @@ export function ContestsPage() {
           </>
         )}
       </AnimatedModal>
+
+      <EditContestModal
+        contest={editContest}
+        onClose={() => setEditContest(null)}
+        onSave={updateContest}
+      />
+
+      <RescheduleContestModal
+        contest={rescheduleContest}
+        onClose={() => setRescheduleContest(null)}
+        onSave={updateContest}
+      />
     </AppShell>
   );
 }

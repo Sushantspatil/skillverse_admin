@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AppShell } from '../components/AppShell';
+import { FlutterBannerPreview } from '../components/FlutterBannerPreview';
 import { EASE_SMOOTH } from '../components/MotionPrimitives';
 import { QrCodeSvg } from '../components/QrCodeSvg';
 import { useConsole } from '../context/ConsoleContext';
@@ -17,7 +18,7 @@ const STEPS = [
 ];
 
 export function CreateContestPage() {
-  const { addContest, showToast } = useConsole();
+  const { addContest, questionSets, showToast } = useConsole();
   const [step, setStep] = useState(1);
 
   // Form State
@@ -38,7 +39,9 @@ export function CreateContestPage() {
   const [allocation, setAllocation] = useState('Auto-Balance by Registration Time');
   const [maxParticipants, setMaxParticipants] = useState(50);
 
-  const [questionSet, setQuestionSet] = useState('CBSE Class 12 Accountancy — Partnership Set B (25 Qs)');
+  const [questionSet, setQuestionSet] = useState(
+    questionSets[0]?.title ?? 'CBSE Class 12 Accountancy — Partnership Set B',
+  );
   const [questionsCount, setQuestionsCount] = useState(20);
   const [secondsPerQ, setSecondsPerQ] = useState(30);
   const [progressionMode, setProgressionMode] = useState<'Synchronized Auto-Advance' | 'Self-Paced within Contest Timer'>(
@@ -424,14 +427,17 @@ export function CreateContestPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
             <div className="md:col-span-2 flex flex-col gap-1.5">
               <label className="text-label-md">Select Question Set</label>
-              <select
-                value={questionSet}
-                onChange={(e) => setQuestionSet(e.target.value)}
-                className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md"
-              >
-                <option>CBSE Class 12 Accountancy — Partnership Set B (25 Qs)</option>
-                <option>ISC Class 12 Goodwill Valuation Bank (30 Qs)</option>
-              </select>
+                <select
+                  value={questionSet}
+                  onChange={(e) => setQuestionSet(e.target.value)}
+                  className="rounded bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 text-body-md"
+                >
+                  {questionSets.map((qs) => (
+                    <option key={qs.id} value={qs.title}>
+                      {qs.title} ({qs.questions.length} Qs)
+                    </option>
+                  ))}
+                </select>
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-label-md">Number of Questions</label>
@@ -698,6 +704,36 @@ export function CreateContestPage() {
                 {contestDateTime.replace('T', ' at ')} IST • {startMode}
               </p>
             </div>
+          </div>
+
+          {/* Live Flutter App Carousel Banner Preview */}
+          <div className="p-4 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex flex-col gap-1.5 max-w-md">
+              <span className="text-label-md text-light-primary dark:text-dark-primary">
+                Student App Homepage Preview
+              </span>
+              <h3 className="font-headline text-headline-sm">Flutter Carousel Banner Card</h3>
+              <p className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Once published, this contest card automatically appears in the horizontally sliding banner carousel on
+                the Flutter student app homepage.
+              </p>
+            </div>
+            <FlutterBannerPreview
+              title={title}
+              subject={subject.split(' (')[0]}
+              classLevel={subject.includes('11') ? 'Class 11' : 'Class 12'}
+              dateTime={`${contestDateTime.replace('T', ' ')} IST`}
+              contestType={
+                battleMode === '1v1'
+                  ? '1v1 PvP'
+                  : format50 === 'single'
+                    ? '50P Single Room'
+                    : '50P Multi-Room'
+              }
+              registered={0}
+              capacity={maxParticipants}
+              status="Registration Open"
+            />
           </div>
 
           <div className="flex flex-wrap justify-between gap-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
