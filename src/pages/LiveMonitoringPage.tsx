@@ -64,7 +64,7 @@ export function LiveMonitoringPage() {
           </div>
           <h1 className="font-headline text-headline-lg mt-1">Partnership Deeds &amp; Goodwill Valuation Battle</h1>
           <p className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Accountancy • Class 12 • Server-Controlled Synchronized Progression • Reconnect Allowed (No Extra Time)
+            Accountancy • Class 12 • All students see questions together • Can rejoin if disconnected
           </p>
         </div>
 
@@ -354,9 +354,9 @@ export function LiveMonitoringPage() {
               <section className="lg:col-span-8 bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-lg border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
                 <header className="p-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
                   <div>
-                    <h2 className="font-headline text-headline-sm">{selectedRoom?.name} — Live Participants</h2>
+                    <h2 className="font-headline text-headline-sm">{selectedRoom?.name} — Students</h2>
                     <p className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      Real-time answer submission &amp; synced reconnect telemetry for Q12
+                      Live answers and connection status for Question 12
                     </p>
                   </div>
                   <span className="font-mono text-label-md text-light-primary dark:text-dark-primary">

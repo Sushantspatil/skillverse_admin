@@ -11,14 +11,14 @@ export function RewardsPage() {
     <AppShell breadcrumbCurrent="Rewards & Achievements">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline text-headline-lg">Rewards Management</h1>
+          <h1 className="font-headline text-headline-lg">Rewards</h1>
           <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Configure XP, Coins, Gems, and Badges, and audit distribution batches with duplicate-payout locks.
+            Manage XP, Coins, Gems, and Badges, and send rewards to winners safely.
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success/15 text-success text-label-md">
           <span className="material-symbols-outlined text-[18px]">verified_user</span>
-          Idempotency Lock Active
+          Duplicate Payout Protection On
         </span>
       </div>
 
@@ -55,14 +55,14 @@ export function RewardsPage() {
       {/* Transaction History & Duplicate Safeguard */}
       <section className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-md border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
         <header className="p-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-headline text-headline-sm">Reward Distribution Batches &amp; Transaction History</h2>
+          <h2 className="font-headline text-headline-sm">Reward Payout History</h2>
           <button
             type="button"
             disabled={!firstReady}
             onClick={() => firstReady && distributeBatch(firstReady.id)}
             className="px-3.5 py-1.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-label-md disabled:opacity-50"
           >
-            Distribute Queued Batch ({readyCount})
+            Send Pending Rewards ({readyCount})
           </button>
         </header>
         <div className="overflow-x-auto">
@@ -71,10 +71,10 @@ export function RewardsPage() {
               <tr className="bg-light-surface-container-low dark:bg-dark-surface-container-high border-b border-light-outline-variant dark:border-dark-outline-variant text-label-md">
                 <th className="px-4 py-3">Batch ID</th>
                 <th className="px-4 py-3">Contest</th>
-                <th className="px-4 py-3">Recipients</th>
-                <th className="px-4 py-3">Package</th>
+                <th className="px-4 py-3">Winners</th>
+                <th className="px-4 py-3">Rewards</th>
                 <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Safeguard</th>
+                <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">

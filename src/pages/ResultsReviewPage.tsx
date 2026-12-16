@@ -47,7 +47,7 @@ export function ResultsReviewPage() {
         <div className="flex items-center gap-2.5">
           <span className="material-symbols-outlined text-[20px]">lock</span>
           <span className="text-label-lg">
-            Private Draft Results — Hidden from students until approved and explicitly published.
+            Draft Results — Students cannot see these until you approve and publish them.
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -113,7 +113,7 @@ export function ResultsReviewPage() {
             }}
             className="px-3.5 py-2 rounded-lg bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-label-md"
           >
-            Adjust Score (Authorized)
+            Edit Score
           </button>
         </div>
       </div>
@@ -226,9 +226,9 @@ export function ResultsReviewPage() {
 
       {/* Authorized Score Adjustment Modal */}
       <AnimatedModal open={adjustOpen} onClose={() => setAdjustOpen(false)} maxWidthClass="max-w-md">
-        <h2 className="font-headline text-headline-sm mb-1">Authorized Score Adjustment</h2>
+        <h2 className="font-headline text-headline-sm mb-1">Edit Student Score</h2>
         <p className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-4">
-          All manual score edits are recorded in the Admin Audit Log.
+          All score changes are saved in your activity log.
         </p>
         <form onSubmit={handleAdjustSubmit} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
@@ -246,7 +246,7 @@ export function ResultsReviewPage() {
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-label-md">Score Delta (+/- points)</label>
+            <label className="text-label-md">Points to Add or Subtract (+/-)</label>
             <input
               type="number"
               value={scoreDelta}
@@ -255,7 +255,7 @@ export function ResultsReviewPage() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-label-md">Audit Reason</label>
+            <label className="text-label-md">Reason for Change</label>
             <input
               type="text"
               required

@@ -7,9 +7,9 @@ export function HistoryAnalyticsPage() {
   return (
     <AppShell breadcrumbCurrent="Contest History">
       <div>
-        <h1 className="font-headline text-headline-lg">Contest History &amp; Analytics</h1>
+        <h1 className="font-headline text-headline-lg">Past Contests &amp; Reports</h1>
         <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Longitudinal Commerce engagement, average scores, subject distribution, and archived winner records.
+          See past contests, student participation, average scores, and winners.
         </p>
       </div>
 
@@ -17,7 +17,7 @@ export function HistoryAnalyticsPage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md tabular-nums">
         <article className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-md border border-light-outline-variant dark:border-dark-outline-variant p-5">
           <h2 className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Participant Growth (MoM)
+            Student Growth (This Month)
           </h2>
           <p className="font-headline text-headline-lg text-success mt-1">+24.6%</p>
           <p className="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">
@@ -35,7 +35,7 @@ export function HistoryAnalyticsPage() {
         </article>
         <article className="bg-light-surface-container-lowest dark:bg-dark-surface-container rounded-md border border-light-outline-variant dark:border-dark-outline-variant p-5">
           <h2 className="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Subject Engagement Split
+            Popular Subjects
           </h2>
           <p className="text-body-sm mt-2">Accountancy 44% • Economics 32% • Business Studies 24%</p>
           <div className="w-full h-2.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high mt-2 flex overflow-hidden">

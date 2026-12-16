@@ -36,13 +36,13 @@ export function ParticipantsPage() {
         <div>
           <h1 className="font-headline text-headline-lg">Participant Management</h1>
           <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Track student registrations, room assignments, connection health, and synced reconnect states.
+            See student registrations, room details, and who is online or reconnecting.
           </p>
         </div>
         <div className="px-3.5 py-2 rounded-md bg-info/15 border border-info/30 text-info text-body-sm flex items-center gap-2">
           <span className="material-symbols-outlined text-[18px]">sync</span>
           <span>
-            <strong>{lockedCount} Participants</strong> reconnecting (Synced Timer • No Extra Time)
+            <strong>{lockedCount} Students</strong> reconnecting (same timer, no extra time)
           </span>
         </div>
       </div>
